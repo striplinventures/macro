@@ -33,12 +33,21 @@ Next step + date:
 
 ## Open questions to resolve
 
-- [ ] Verify all eSpring rates — price, IBO cost, PV, BV
+Ordered by how much each one changes the Bronze Builder plan.
+
+- [ ] **Send the 90-day trackers** — funnel rates in the plan are assumptions until these
+      land. teamapp.com links are blocked; use Google Drive, Dropbox, paste, or commit them
+- [ ] **Current state** — pin level, last 3 months personal PV / group PV / team size,
+      existing legs and what each produces
+- [ ] **Dan's mindset + vocabulary content** — every `[DAN'S WORDS →]` slot in the plan
+- [ ] **Confirm Bronze Builder requirements in MyBiz** — 15% / 3 legs at 6% / PPV is
+      unverified and sources disagree (100 vs 50 PPV)
+- [ ] Verify eSpring rates — retail, IBO cost, PV, BV
 - [ ] Verify Performance Bonus schedule against current Business Reference Guide
+- [ ] Camera cost and Puerto Rico cost — trip or relocation?
 - [ ] Define **MG1** in `partners/skills/qualification_process.md`
 - [ ] Fill in `context/yeager_group.md` from system materials
 - [ ] Get current Income Disclosure Statement — printed copy for meetings
-- [ ] Confirm the group's own rules on presenting income figures
 
 ## Patterns noticed
 

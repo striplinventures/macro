@@ -30,6 +30,9 @@ sv-agent-os/
   reps/
     context/icp.md                       ← who a good rep is
     skills/sales_script.md               ← NEPQ, PFAS opener, onboarding
+  plan/
+    bronze_builder_april.md              ← the Bronze Builder plan, target shape, calendar  ★
+    tracker.md                           ← weekly activity + leg watch; fill from Anka trackers
   tools/
     espring_income_calculator.html       ← the thing you open in front of someone  ★
     README.md                            ← how to use and verify the calculator

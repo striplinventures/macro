@@ -113,6 +113,27 @@ Note that the team scenario is **2.8×** the solo one, not 11×. Your team keeps
 12%; you earn the 13-point spread. Anyone who tells a prospect it multiplies by eleven is
 either confused or lying, and the prospect will find out.
 
+## Bronze Builder Incentive+ (UNVERIFIED — confirm in MyBiz)
+
+The near-term target. Sources disagree on personal PV and none of the official Amway
+hosts is reachable from this environment, so treat all of it as provisional.
+
+- Reach the **15%** Performance Bonus level
+- **3 legs at 6%** — three *separate* legs, each independently over the 6% threshold,
+  in the same month
+- **100 Personal PV** (older US material said 50 PPV — sources disagree)
+- Reward: **40% of your Performance Bonus**, up to **12 payments within 18 months**
+- Eligibility: must not have reached Gold Producer since August 2019
+- The **Bronze pin is awarded in the first qualifying month**
+
+**The structural point.** This is not a volume award. One leg at 900 PV does not satisfy
+"3 legs at 6%"; three legs at 300 PV each does. The qualification is about *shape*, and
+the total volume involved — roughly 1,500 group PV, about 14–15 eSpring-equivalents a
+month — is far smaller than most people assume.
+
+See `../plan/bronze_builder_april.md` for the target shape, the 16-PV near-miss trap, and
+the four-month calendar.
+
 ## Verification checklist
 
 Before using any of this with a real person, look up and replace:

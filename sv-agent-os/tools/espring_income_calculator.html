@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eSpring Income Model</title>
+<style>
+  /* ---------- tokens: light (also the un-stamped default) ---------- */
+  :root{
+    --bg:#f4f6f6; --panel:#ffffff; --sunk:#eef2f3;
+    --ink:#0e1a20; --muted:#5a6b73; --line:#dde4e6; --line-strong:#c3d0d4;
+    --accent:#0e6d86; --accent-soft:#e4f0f3;
+    --good:#146b4d;  --good-soft:#e3f1eb;
+    --warn:#8a5300;  --warn-soft:#fbf0dc; --warn-line:#e5c68b;
+    --shadow:0 1px 2px rgba(14,26,32,.05), 0 2px 8px rgba(14,26,32,.05);
+
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace;
+    --r:10px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b1216; --panel:#131c21; --sunk:#0f171c;
+      --ink:#e4ecef; --muted:#8ea1a9; --line:#223037; --line-strong:#324450;
+      --accent:#4fb8d4; --accent-soft:#0f2830;
+      --good:#55c99b;  --good-soft:#0d241c;
+      --warn:#e0b269;  --warn-soft:#291f10; --warn-line:#55452a;
+      --shadow:0 1px 2px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b1216; --panel:#131c21; --sunk:#0f171c;
+    --ink:#e4ecef; --muted:#8ea1a9; --line:#223037; --line-strong:#324450;
+    --accent:#4fb8d4; --accent-soft:#0f2830;
+    --good:#55c99b;  --good-soft:#0d241c;
+    --warn:#e0b269;  --warn-soft:#291f10; --warn-line:#55452a;
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:40px 22px 72px;display:flex;flex-direction:column;gap:20px}
+
+  /* ---------- masthead ---------- */
+  .mast{display:flex;flex-direction:column;gap:6px;padding-bottom:18px;
+        border-bottom:2px solid var(--line-strong)}
+  .eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;
+           color:var(--accent);font-weight:700}
+  h1{font-family:var(--serif);font-size:clamp(1.9rem,4vw,2.5rem);line-height:1.1;
+     margin:0;letter-spacing:-.015em;font-weight:600;text-wrap:balance}
+  .standfirst{color:var(--muted);font-size:.95rem;max-width:62ch;margin:0}
+
+  h2{font-family:var(--serif);font-size:1.15rem;font-weight:600;margin:0 0 14px;
+     letter-spacing:-.01em}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+        box-shadow:var(--shadow);padding:22px}
+
+  /* ---------- unverified banner ---------- */
+  .banner{background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);
+          border-radius:var(--r);padding:15px 17px;font-size:.875rem;line-height:1.5}
+  .banner strong{display:block;margin-bottom:5px;font-size:.9rem;letter-spacing:.01em}
+  .banner[hidden]{display:none}
+
+  /* ---------- control strip ---------- */
+  .controls{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  label{display:block;font-size:.72rem;font-weight:700;color:var(--muted);
+        text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+  input[type=number]{
+    width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;
+    background:var(--sunk);color:var(--ink);font-family:var(--mono);font-size:.95rem;
+    font-variant-numeric:tabular-nums;
+  }
+  input[type=number]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .hint{font-size:.72rem;color:var(--muted);margin-top:5px;line-height:1.4}
+  .flag{color:var(--warn);font-weight:600}
+
+  /* ---------- readouts ---------- */
+  .readouts{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+  .readout{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);
+           box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+  .readout > header{padding:15px 20px;border-bottom:1px solid var(--line);
+                    background:var(--accent-soft)}
+  .readout.team > header{background:var(--good-soft)}
+  .rt{font-family:var(--serif);font-size:1.1rem;font-weight:600}
+  .rd{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin-top:3px;
+      letter-spacing:-.01em}
+  .figs{padding:4px 20px 16px}
+  .fig{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+       padding:12px 0;border-bottom:1px solid var(--line)}
+  .fig:last-child{border-bottom:none}
+  .fig .k{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+          font-weight:600}
+  .fig .v{font-family:var(--serif);font-size:1.5rem;font-weight:600;
+          font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .fig.hero{padding:18px 0 14px}
+  .fig.hero .v{font-size:clamp(2.1rem,5vw,2.7rem);color:var(--accent);line-height:1}
+  .readout.team .fig.hero .v{color:var(--good)}
+
+  /* ---------- derivation ---------- */
+  .tblwrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.875rem}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;
+                white-space:nowrap}
+  tr.total td{font-weight:700;border-top:2px solid var(--line-strong);border-bottom:none;
+              padding-top:12px}
+  tr.total td.num{font-size:1rem}
+  .srcname{font-weight:600}
+  .srcmath{font-family:var(--mono);font-size:.75rem;color:var(--muted);margin-top:3px}
+
+  .note{font-size:.87rem;color:var(--muted);margin:14px 0 0;max-width:70ch;line-height:1.55}
+  .note em{color:var(--ink);font-style:normal;font-weight:600}
+
+  /* ---------- rates panel ---------- */
+  details{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);
+          box-shadow:var(--shadow)}
+  summary{padding:15px 22px;cursor:pointer;font-weight:600;font-size:.93rem;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";color:var(--accent);display:inline-block;width:1.1em;font-size:.85em}
+  details[open] summary::before{content:"▾"}
+  summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--r)}
+  details .body{padding:0 22px 22px;display:flex;flex-direction:column;gap:8px}
+  #schedTable input{padding:6px 9px;font-size:.85rem;max-width:130px}
+
+  .chk{display:flex;gap:10px;align-items:flex-start;font-size:.87rem;margin-top:16px;
+       padding:14px;background:var(--sunk);border-radius:8px;line-height:1.5}
+  .chk input{margin-top:4px;flex-shrink:0;width:16px;height:16px;accent-color:var(--accent)}
+
+  /* ---------- disclosure ---------- */
+  .disclosure{font-size:.8rem;color:var(--muted);line-height:1.6;max-width:78ch;
+              display:flex;flex-direction:column;gap:12px}
+  .disclosure strong{color:var(--ink)}
+  .disclosure p{margin:0}
+
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+  @media print{
+    .noprint{display:none}
+    body{background:#fff;font-size:12pt}
+    .card,.readout{box-shadow:none}
+    .wrap{padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="mast">
+    <div class="eyebrow">Amway compensation plan · hypothetical illustration</div>
+    <h1>eSpring Income Model</h1>
+    <p class="standfirst">
+      How the plan calculates income at a chosen level of product sales &mdash; not a
+      projection of actual or average earnings.
+    </p>
+  </div>
+
+  <div class="banner" id="banner">
+    <strong>⚠ The plan rates below are unverified placeholders</strong>
+    The price, PV, BV and bonus figures pre-loaded here are structural placeholders, not
+    confirmed Amway numbers. Open <b>Plan Rates</b>, replace every value from your current
+    official Amway Business Reference Guide and product listing, then tick the confirm box
+    to clear this notice. Do not show this page to anyone until you have.
+  </div>
+
+  <!-- ============ CONTROLS ============ -->
+  <div class="card noprint">
+    <h2>The scenario</h2>
+    <div class="controls">
+      <div>
+        <label for="units">Units you sell / month</label>
+        <input type="number" id="units" value="10" min="0" step="1">
+      </div>
+      <div>
+        <label for="team">People on your team</label>
+        <input type="number" id="team" value="10" min="0" step="1">
+      </div>
+      <div>
+        <label for="teamUnits">Units each of them sells</label>
+        <input type="number" id="teamUnits" value="10" min="0" step="1">
+      </div>
+      <div>
+        <label for="hours">Your hours / week</label>
+        <input type="number" id="hours" value="10" min="1" step="1">
+        <div class="hint">Used only to express the result as an hourly rate.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ READOUTS ============ -->
+  <div class="readouts">
+    <div class="readout">
+      <header>
+        <div class="rt">Just you</div>
+        <div class="rd" id="soloDesc">&nbsp;</div>
+      </header>
+      <div class="figs">
+        <div class="fig hero"><span class="k">Per month</span><span class="v" id="s_month">&mdash;</span></div>
+        <div class="fig"><span class="k">Per year</span><span class="v" id="s_year">&mdash;</span></div>
+        <div class="fig"><span class="k">Per week</span><span class="v" id="s_week">&mdash;</span></div>
+        <div class="fig"><span class="k">Per hour</span><span class="v" id="s_hour">&mdash;</span></div>
+      </div>
+    </div>
+    <div class="readout team">
+      <header>
+        <div class="rt">You + your team</div>
+        <div class="rd" id="teamDesc">&nbsp;</div>
+      </header>
+      <div class="figs">
+        <div class="fig hero"><span class="k">Per month</span><span class="v" id="t_month">&mdash;</span></div>
+        <div class="fig"><span class="k">Per year</span><span class="v" id="t_year">&mdash;</span></div>
+        <div class="fig"><span class="k">Per week</span><span class="v" id="t_week">&mdash;</span></div>
+        <div class="fig"><span class="k">Per hour</span><span class="v" id="t_hour">&mdash;</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DERIVATION ============ -->
+  <div class="card">
+    <h2>Where the money comes from</h2>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Income source</th>
+            <th class="num">Just you</th>
+            <th class="num">You + team</th>
+          </tr>
+        </thead>
+        <tbody id="breakdown"></tbody>
+      </table>
+    </div>
+    <p class="note" id="mathNote"></p>
+  </div>
+
+  <!-- ============ PLAN RATES ============ -->
+  <details class="noprint">
+    <summary>Plan Rates &mdash; verify before showing anyone</summary>
+    <div class="body">
+      <p class="note" style="margin-top:0">
+        Every number here comes from Amway, not from this tool. Pull them from your current
+        Business Reference Guide and the live eSpring product listing for your market.
+      </p>
+
+      <h2 style="margin-top:18px">eSpring unit economics</h2>
+      <div class="controls">
+        <div>
+          <label for="retail">Retail price ($)</label>
+          <input type="number" id="retail" value="1400" min="0" step="1">
+          <div class="hint flag">Placeholder — verify</div>
+        </div>
+        <div>
+          <label for="cost">Your IBO cost ($)</label>
+          <input type="number" id="cost" value="1180" min="0" step="1">
+          <div class="hint flag">Placeholder — verify</div>
+        </div>
+        <div>
+          <label for="pv">PV per unit</label>
+          <input type="number" id="pv" value="106" min="0" step="0.01">
+          <div class="hint flag">Placeholder — verify</div>
+        </div>
+        <div>
+          <label for="bv">BV per unit ($)</label>
+          <input type="number" id="bv" value="330" min="0" step="0.01">
+          <div class="hint flag">Placeholder — verify</div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:22px">Performance Bonus schedule</h2>
+      <p class="note" style="margin-top:0">
+        Monthly group PV determines your bonus percentage. Edit any row to match your
+        current schedule.
+      </p>
+      <div class="tblwrap">
+        <table id="schedTable">
+          <thead><tr><th class="num">Group PV at least</th><th class="num">Bonus %</th></tr></thead>
+          <tbody id="schedBody"></tbody>
+        </table>
+      </div>
+      <div class="hint flag">
+        Placeholder schedule reflecting the commonly published North American bracket
+        structure — verify every row.
+      </div>
+
+      <label class="chk" for="confirm">
+        <input type="checkbox" id="confirm">
+        <span>I have replaced every figure above with current official numbers from my own
+        Amway materials, and I have the Amway Income Disclosure Statement on hand to show
+        alongside this.</span>
+      </label>
+    </div>
+  </details>
+
+  <!-- ============ DISCLOSURE ============ -->
+  <div class="card">
+    <h2>Income disclosure</h2>
+    <div class="disclosure">
+      <p>
+        The figures on this page are a hypothetical illustration of how the Amway
+        compensation plan calculates income at a chosen level of product sales. They are
+        <strong>not</strong> a promise, guarantee, projection, or estimate of what any person
+        will or is likely to earn, and they are not representative of average results.
+      </p>
+      <p>
+        They assume every unit shown is actually sold at the stated price every month, that
+        team members perform exactly as entered, that nobody quits, and that all volume
+        qualifies. No costs are subtracted &mdash; not product, events, travel, tools, or
+        your own time. None of these assumptions is typical.
+      </p>
+      <p>
+        <strong>Most Amway IBOs earn modest amounts, and many earn nothing.</strong> Any
+        conversation in which these numbers are shown must be accompanied by the current
+        <strong>Amway Independent Business Owner Compensation Plan / Income Disclosure
+        Statement</strong>, which reports actual earnings across all IBOs. Presenting income
+        figures without it is misleading and violates Amway's Rules of Conduct.
+      </p>
+      <p>
+        <strong>Verify before use.</strong> This tool ships with placeholder rates. Confirm
+        every price, PV, BV and bonus percentage against current official Amway sources for
+        your market before showing this to anyone.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Commonly published North American bracket structure. PLACEHOLDER — must be verified.
+  var SCHEDULE = [
+    {pv:7500, pct:25}, {pv:6000, pct:23}, {pv:4000, pct:21},
+    {pv:2500, pct:18}, {pv:1500, pct:15}, {pv:1000, pct:12},
+    {pv:600,  pct:9},  {pv:300,  pct:6},  {pv:100,  pct:3},
+    {pv:0,    pct:0}
+  ];
+
+  var WEEKS_PER_MONTH = 52/12;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var money = function(n, dp){
+    if(!isFinite(n)) n = 0;
+    return n.toLocaleString('en-US',{style:'currency',currency:'USD',
+      minimumFractionDigits:dp||0, maximumFractionDigits:dp||0});
+  };
+  var num = function(id){ var v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+
+  function renderSchedule(){
+    var body = $('schedBody');
+    SCHEDULE.forEach(function(row, i){
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="num"><input type="number" data-k="pv"  data-i="'+i+'" value="'+row.pv+'"  min="0" step="1" aria-label="Group PV threshold"></td>'+
+        '<td class="num"><input type="number" data-k="pct" data-i="'+i+'" value="'+row.pct+'" min="0" step="0.1" aria-label="Bonus percent"></td>';
+      body.appendChild(tr);
+    });
+    body.addEventListener('input', function(e){
+      var t = e.target;
+      if(t.tagName !== 'INPUT') return;
+      var v = parseFloat(t.value);
+      SCHEDULE[+t.dataset.i][t.dataset.k] = isFinite(v) ? v : 0;
+      compute();
+    });
+  }
+
+  // Highest bracket whose threshold the group PV meets.
+  function bonusPct(groupPV){
+    var best = 0;
+    for(var i=0;i<SCHEDULE.length;i++){
+      if(groupPV >= SCHEDULE[i].pv && SCHEDULE[i].pct > best) best = SCHEDULE[i].pct;
+    }
+    return best;
+  }
+
+  function compute(){
+    var units     = num('units'),
+        team      = num('team'),
+        teamUnits = num('teamUnits'),
+        hours     = Math.max(num('hours'), 0.0001),
+        retail    = num('retail'),
+        cost      = num('cost'),
+        pv        = num('pv'),
+        bv        = num('bv');
+
+    var margin = retail - cost;
+
+    // --- Scenario A: you alone ---
+    var myPV = units*pv, myBV = units*bv, myRetail = units*margin;
+    var soloPct   = bonusPct(myPV);
+    var soloBonus = myBV*soloPct/100;
+    var soloTotal = myRetail + soloBonus;
+
+    // --- Scenario B: you + team ---
+    // Each leg qualifies for its own bracket on its own volume. You qualify for a higher
+    // bracket on total group volume, and are paid the difference on their BV.
+    var legPV = teamUnits*pv, legBV = teamUnits*bv, legPct = bonusPct(legPV);
+    var groupPV = myPV + team*legPV;
+    var teamPct = bonusPct(groupPV);
+    var ownBonus  = myBV*teamPct/100;
+    var diffPct   = Math.max(teamPct - legPct, 0);
+    var diffBonus = team*legBV*diffPct/100;
+    var teamTotal = myRetail + ownBonus + diffBonus;
+
+    function fill(p, monthly){
+      $(p+'_month').textContent = money(monthly);
+      $(p+'_year').textContent  = money(monthly*12);
+      $(p+'_week').textContent  = money(monthly/WEEKS_PER_MONTH);
+      $(p+'_hour').textContent  = money(monthly/WEEKS_PER_MONTH/hours, 2);
+    }
+    fill('s', soloTotal);
+    fill('t', teamTotal);
+
+    $('soloDesc').textContent =
+      units+' unit'+(units===1?'':'s')+'/mo · '+myPV.toLocaleString()+' PV · '+soloPct+'% bracket';
+    $('teamDesc').textContent =
+      team+' × '+teamUnits+' + your '+units+' · '+groupPV.toLocaleString()+' group PV · '+teamPct+'% bracket';
+
+    var rows = [
+      ['Retail margin on your own sales',
+       units+' × '+money(margin)+' margin', myRetail, myRetail],
+      ['Performance Bonus on your own volume',
+       money(myBV)+' BV × your bracket', soloBonus, ownBonus],
+      ['Differential on team volume',
+       team+' legs × '+money(legBV)+' BV × ('+teamPct+'% − '+legPct+'%)', 0, diffBonus]
+    ];
+
+    $('breakdown').innerHTML = rows.map(function(r){
+      return '<tr><td><div class="srcname">'+r[0]+'</div><div class="srcmath">'+r[1]+'</div></td>'+
+             '<td class="num">'+money(r[2])+'</td><td class="num">'+money(r[3])+'</td></tr>';
+    }).join('') +
+      '<tr class="total"><td>Total per month</td><td class="num">'+money(soloTotal)+
+      '</td><td class="num">'+money(teamTotal)+'</td></tr>';
+
+    var mult = soloTotal > 0 ? (teamTotal/soloTotal) : 0;
+    $('mathNote').innerHTML =
+      'Team volume lifts your group PV to '+groupPV.toLocaleString()+', moving you from the '+
+      soloPct+'% bracket to the '+teamPct+'% bracket. Each team member keeps their own '+
+      legPct+'%; you are paid the '+diffPct+'% difference on their volume. That works out to '+
+      '<em>'+mult.toFixed(1)+'× the solo figure, not '+(team+1)+'×</em> — the bracket jump is '+
+      'what changes the number, not the extra sales alone.';
+  }
+
+  $('confirm').addEventListener('change', function(){ $('banner').hidden = this.checked; });
+
+  ['units','team','teamUnits','hours','retail','cost','pv','bv'].forEach(function(id){
+    $(id).addEventListener('input', compute);
+  });
+
+  renderSchedule();
+  compute();
+})();
+</script>
+</body>
+</html>
